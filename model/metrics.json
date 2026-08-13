@@ -1,0 +1,13 @@
+{
+  "selected_model": "linear_regression",
+  "results": {
+    "linear_regression": {
+      "r2": 0.8168,
+      "mae": 4.85
+    },
+    "random_forest": {
+      "r2": 0.8071,
+      "mae": 5.16
+    }
+  }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Score Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">study habits → predicted score</p>
+    <h1>Will you ace it?</h1>
+    <p class="subtitle">
+      Enter your study habits below. A regression model trained on a synthetic
+      dataset of study patterns predicts your likely exam score.
+    </p>
+
+    <div class="card">
+      <form method="POST" id="predict-form">
+        {% for feat in fields %}
+          {% set meta = field_meta[feat] %}
+          {% set current = submitted_values.get(feat, (meta.min + meta.max) / 2) %}
+          <div class="field">
+            <div class="field-top">
+              <label for="{{ feat }}">{{ meta.label }}</label>
+              <span class="value" id="{{ feat }}-value">{{ current }}</span>
+            </div>
+            <input
+              type="range"
+              id="{{ feat }}"
+              name="{{ feat }}"
+              min="{{ meta.min }}"
+              max="{{ meta.max }}"
+              step="{{ meta.step }}"
+              value="{{ current }}"
+              oninput="document.getElementById('{{ feat }}-value').textContent = this.value"
+            >
+            <div class="range-scale">
+              <span>{{ meta.min }}</span>
+              <span>{{ meta.max }}</span>
+            </div>
+          </div>
+        {% endfor %}
+
+        {% if error %}
+          <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <button type="submit" class="submit">Grade it →</button>
+      </form>
+    </div>
+
+    {% if prediction is not none %}
+      <div class="result">
+        <p class="result-label">Predicted result</p>
+        <div class="result-row">
+          <span class="score">
+            {{ prediction }}<span class="highlight-bg"></span>
+          </span>
+          <span class="letter">{{ letter }}</span>
+        </div>
+        <p class="metrics-note">
+          predicted with {{ model_name.replace('_', ' ') }} · R² {{ metrics.r2 }} on held-out test data · MAE {{ metrics.mae }}
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
